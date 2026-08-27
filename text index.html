@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Кафедра ЭУС - Программы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            padding: 16px;
+            padding-bottom: 40px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Заголовок кафедры */
+        .dept-header {
+            background: #003366; /* Цвет МГСУ */
+            color: white;
+            border-radius: 16px;
+            padding: 20px 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+        }
+
+        .dept-header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .dept-header .sub {
+            font-size: 14px;
+            opacity: 0.85;
+            line-height: 1.4;
+        }
+
+        .dept-header .sub strong {
+            opacity: 1;
+        }
+
+        /* Карточки-категории */
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 24px 0 12px 0;
+            padding-left: 4px;
+            border-left: 4px solid #003366;
+            padding-left: 10px;
+        }
+
+        .program-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            border: 1px solid #e9edf2;
+            transition: all 0.1s ease;
+            cursor: pointer;
+        }
+
+        .program-card:active {
+            background: #f1f4f9;
+            transform: scale(0.99);
+        }
+
+        .program-card .level {
+            display: inline-block;
+            background: #e6edf6;
+            color: #003366;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .program-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #0b1b33;
+        }
+
+        .program-card .short-desc {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.4;
+        }
+
+        .program-card .badge {
+            display: inline-block;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-top: 8px;
+        }
+
+        /* Модальное окно (детали программы) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            border-radius: 24px 24px 0 0;
+            padding: 24px 20px 30px;
+            overflow-y: auto;
+            animation: slideUp 0.25s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(40px); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            padding-right: 30px;
+        }
+
+        .modal-content .modal-level {
+            font-size: 13px;
+            color: #003366;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .modal-content .close-btn {
+            float: right;
+            background: #f1f4f9;
+            border: none;
+            font-size: 22px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-top: -4px;
+            color: #334155;
+        }
+
+        .modal-content .detail-section {
+            margin-top: 16px;
+        }
+
+        .modal-content .detail-section h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #003366;
+            margin-bottom: 6px;
+        }
+
+        .modal-content .detail-section p, .modal-content .detail-section li {
+            font-size: 14px;
+            line-height: 1.5;
+            color: #334155;
+        }
+
+        .modal-content .detail-section ul {
+            padding-left: 18px;
+            margin: 6px 0;
+        }
+
+        .modal-content .detail-section li {
+            margin-bottom: 4px;
+        }
+
+        .contact-btn {
+            display: block;
+            background: #003366;
+            color: white;
+            text-align: center;
+            padding: 14px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 24px;
+            text-decoration: none;
+            border: none;
+            width: 100%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+        }
+
+        .contact-btn:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 20px;
+        }
+
+        /* Стили для кнопки "Назад" в модалке */
+        .back-button {
+            background: none;
+            border: none;
+            color: #003366;
+            font-weight: 600;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .back-button:active {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <!-- Шапка кафедры -->
+        <div class="dept-header">
+            <h1>🏛️ Кафедра ЭУС</h1>
+            <div class="sub">
+                <strong>Экономики и управления в строительстве</strong><br>
+                НИУ МГСУ • Институт ЭУКСН<br>
+                <span style="font-size:13px; opacity:0.9;">Реализуем 4 программы: 2 бакалавриата, 2 магистратуры</span>
+            </div>
+        </div>
+
+        <!-- Список программ (загружается из JS) -->
+        <div id="programList"></div>
+
+        <div class="footer-note">
+            📍 Москва, Ярославское шоссе, 26<br>
+            Приемная комиссия: +7 (495) 781-99-88
+        </div>
+    </div>
+
+    <!-- Модальное окно для деталей -->
+    <div class="modal" id="modal">
+        <div class="modal-content" id="modalContent">
+            <button class="close-btn" id="closeModalBtn">✕</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // ------------------------------------------------------------
+        // ДАННЫЕ О ПРОГРАММАХ (из ваших презентаций)
+        // ------------------------------------------------------------
+        const programs = [
+            {
+                id: 'economy_bak',
+                level: 'Бакалавриат',
+                title: 'Экономика предприятий и организаций инвестиционно-строительной сферы',
+                shortDesc: 'Подготовка экономистов широкого профиля для строительной отрасли с элементами технической подготовки.',
+                badge: 'Экономика • Менеджмент',
+                fullDesc: `Сочетает лучшие традиции классического экономического образования и элементов технической подготовки в строительстве. Подготовка в области маркетинга, бухгалтерского учета, управления, анализа финансово-хозяйственной и производственной деятельности предприятий в условиях цифровой трансформации.`,
+                advantages: `• Сочетание экономического и инженерно-строительного образования
+        • Занятия с ведущими экспертами отрасли
+        • Более 19 уникальных экономических и 5 технических дисциплин
+        • Возможность пройти военную подготовку в ВУЦ при МГСУ
+        • Отзывы от работодателей (ФСК Лидер, Цезар Групп)`,
+                subjects: `Основные: Экономическая теория, Математика, Информационные технологии, Статистика, Финансы, Цифровая экономика, Бухгалтерский учет, Экономика предприятия, Экономика строительства, Ценообразование и сметное нормирование, Организация строительства, Маркетинг, Менеджмент.
+        По выбору: Логистика, Управленческий учет, Оценка стоимости предприятия, Экономика недвижимости, Антикризисное управление.`,
+                career: `Экономист планово-финансового отдела, Финансовый аналитик, Аудитор, Бухгалтер, Экономист-сметчик, Менеджер проекта, Специалист по бюджетированию, Маркетолог, Собственник бизнеса.
+        Работодатели: ГК «ПИК», ГК «ФСК», Росатом, Газпром, Сбербанк, Альфа-Банк, Правительство Москвы, ведущие консалтинговые компании (PwC, Deloitte).`
+            },
+            {
+                id: 'cost_bak',
+                level: 'Бакалавриат',
+                title: 'Стоимостной инжиниринг в строительстве',
+                shortDesc: 'Инженерно-экономический профиль: управление стоимостью строительных проектов на всех этапах.',
+                badge: 'Инжиниринг • Сметное дело',
+                fullDesc: `Подготовка квалифицированных специалистов в области инженерной подготовки и экономического сопровождения инвестиционно-строительных проектов. Сочетание классического инженерно-строительного образования и подготовки в области экономики, включая инвестиционное проектирование, ТЭО, календарное планирование, сметное нормирование, бюджетирование и контроль стоимости.`,
+                advantages: `• Новый и востребованный профиль как ответ на потребности рынка
+        • Глубокая инженерная и экономическая подготовка
+        • Изучение ТИМ, государственных информсистем, облачных хранилищ данных
+        • Работа в сметных комплексах: Smeta.Ru, Госстройсмета, ГрандСмета
+        • Цель – выпускник, владеющий знаниями экономики, технологии и организации строительства`,
+                subjects: `Основные: Строительные материалы, Архитектурные решения, Геотехника, Водоснабжение, Теплогазоснабжение, Технология возведения зданий, Экономика отрасли, Нормирование ресурсов, Экономика предприятия, Строительные конструкции, Организация строительства, Инвестиционное проектирование, Ценообразование и сметное нормирование, Управление стоимостью, ТИМ, Инженерная геодезия.
+        По выбору: Логистика, Обработка больших данных, Оценка недвижимости, Оценка эксплуатационных затрат, ИТ в стоимостном инжиниринге, Контракты в строительстве.`,
+                career: `Специалист производственно-технического отдела, Инженер-нормировщик, Сметчик, Финансовый менеджер проекта, Специалист по тендерам, Аналитик стоимости строительства.
+        Выпускник сможет создавать финансовые модели, разрабатывать технические варианты, вести сметно-финансовые расчеты, контролировать целевое использование средств, мониторить строительные риски.`
+            },
+            {
+                id: 'invest_mag',
+                level: 'Магистратура',
+                title: 'Инвестиционно-строительный инжиниринг',
+                shortDesc: 'Управление стоимостью строительной продукции на всех стадиях жизненного цикла объектов.',
+                badge: 'Инжиниринг • Управление проектами',
+                fullDesc: `Стоимостной инжиниринг как важнейшая управляющая система для всех участников инвестиционно-строительной деятельности. Программа базируется на правовых, нормативных и методических документах с учетом трансфера знаний стран с развитой рыночной экономикой. Охватывает весь жизненный цикл: предпроектные проработки, проектирование, строительство, реконструкцию, капитальный ремонт.`,
+                advantages: `• Для первого инженерно-строительного образования – достижение высот мастерства с меньшими затратами
+        • Навыки управления стоимостью на всех стадиях жизненного цикла
+        • Обоснование стоимости при выборе эффективных технологий и материалов
+        • Экономия средств на стадии эксплуатации с учетом уникальности объектов
+        • Деятельность на стыке инженерных наук, экономики и управления`,
+                subjects: `Основные области: Инжиниринг организационных структур, Реинжиниринг производственных процессов, Риск-менеджмент, Бюджетирование, Планирование проекта, Логистика, Инновационная и инвестиционная деятельность, Сметное дело, Проектно-ценовой аудит, Тендеры.
+        Ключевые компетенции: управление проектом на всех этапах ЖЦ, разработка проектной документации, управление организацией в строительной отрасли, контроль и надзор при реализации инвестиционно-строительной деятельности.`,
+                career: `Инвестиционно-строительные компании, Службы заказчиков-застройщиков, Проектные организации, Строительные и эксплуатирующие организации (генподрядные, субподрядные), Управляющие и эксплуатирующие компании.
+        Должности: Руководитель проектов, Инженер по стоимостному инжинирингу, Менеджер по тендерам, Аудитор проектов, Консультант по управлению стоимостью.`
+            },
+            {
+                id: 'economy_mag',
+                level: 'Магистратура',
+                title: 'Экономика инвестиционно-строительной сферы',
+                shortDesc: 'Экономическое моделирование и прогнозирование в масштабной, социально-ориентированной отрасли.',
+                badge: 'Экономика • Аналитика',
+                fullDesc: `Подготовка экономистов для строительной отрасли с глубокими знаниями отраслевой экономики. Современное строительство требует нового уровня экономического анализа – оценку стоимости всего жизненного цикла зданий и сооружений на этапе инвестиционного замысла. Программа учит управлять инвестиционно-строительными проектами, инновациями и бюджетным планированием всех уровней.`,
+                advantages: `• Для первого инженерно-строительного образования – быстрый карьерный рост
+        • Охват всего жизненного цикла строительной продукции
+        • Навыки экономического моделирования и прогнозирования
+        • Деятельность на стыке инженерных наук, экономики и управления
+        • Строительство – 5% ВВП РФ, >5 млн. занятых – гарантия востребованности`,
+                subjects: `Основные области: Риск-менеджмент, Бюджетирование, Планирование проекта, Инновационная деятельность, Инвестиционная деятельность, Финансовый анализ, Сметное дело, Себестоимость и калькуляция затрат, Инжиниринг организационных структур.
+        Аналитическая деятельность: подготовка аналитических материалов для оценки экономической политики, использование различных источников информации для расчетов, прогнозирование показателей деятельности предприятия и отрасли.
+        Организационно-управленческая деятельность: руководство экономическими службами, разработка управленческих решений.`,
+                career: `Инвестиционно-строительные и девелоперские компании, Эксплуатирующие организации, Предприятия реального сектора экономики, Финансово-экономические структуры федеральных, региональных и муниципальных органов власти.
+        Должности: Руководитель экономических служб, Финансовый директор, Экономист-аналитик, Специалист по бюджетированию, Консультант по экономической эффективности, Государственный служащий.`
+            }
+        ];
+
+        // ------------------------------------------------------------
+        // РЕНДЕРИНГ СПИСКА ПРОГРАММ
+        // ------------------------------------------------------------
+        function renderPrograms() {
+            const container = document.getElementById('programList');
+            let html = '';
+
+            // Группируем по уровню
+            const levels = ['Бакалавриат', 'Магистратура'];
+            for (const level of levels) {
+                const filtered = programs.filter(p => p.level === level);
+                if (filtered.length === 0) continue;
+
+                html += `<div class="section-title">${level}</div>`;
+                for (const prog of filtered) {
+                    html += `
+                        <div class="program-card" data-id="${prog.id}">
+                            <div class="level">${prog.level}</div>
+                            <h3>${prog.title}</h3>
+                            <div class="short-desc">${prog.shortDesc}</div>
+                            ${prog.badge ? `<div class="badge">${prog.badge}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            container.innerHTML = html;
+
+            // Навешиваем обработчики на карточки
+            document.querySelectorAll('.program-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const program = programs.find(p => p.id === id);
+                    if (program) openModal(program);
+                });
+            });
+        }
+
+        // ------------------------------------------------------------
+        // МОДАЛЬНОЕ ОКНО
+        // ------------------------------------------------------------
+        function openModal(program) {
+            const modal = document.getElementById('modal');
+            const body = document.getElementById('modalBody');
+
+            body.innerHTML = `
+                <h2>${program.title}</h2>
+                <div class="modal-level">${program.level}</div>
+                ${program.badge ? `<span class="badge" style="margin-bottom:12px;display:inline-block;">${program.badge}</span>` : ''}
+                
+                <div class="detail-section">
+                    <h4>📌 Описание</h4>
+                    <p>${program.fullDesc}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>✅ Преимущества</h4>
+                    <p style="white-space: pre-line;">${program.advantages}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>📚 Изучаемые дисциплины</h4>
+                    <p style="white-space: pre-line;">${program.subjects}</p>
+                </div>
+
+                <div class="detail-section">
+                    <h4>💼 Карьерные траектории</h4>
+                    <p style="white-space: pre-line;">${program.career}</p>
+                </div>
+
+                <button class="contact-btn" id="askQuestionBtn">📩 Задать вопрос о программе</button>
+            `;
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Обработчик для кнопки "Задать вопрос"
+            setTimeout(() => {
+                const btn = document.getElementById('askQuestionBtn');
+                if (btn) {
+                    btn.addEventListener('click', function() {
+                        // Формируем сообщение для отправки в Telegram (через WebApp)
+                        const msg = encodeURIComponent(`Здравствуйте! Меня интересует программа "${program.title}" (${program.level}). Подскажите, пожалуйста, детали поступления.`);
+                        // Пытаемся открыть диалог с каналом/ботом поддержки (если у вас есть)
+                        // Или просто копируем в буфер обмена
+                        if (navigator.clipboard) {
+                            navigator.clipboard.writeText(`Здравствуйте! Меня интересует программа "${program.title}" (${program.level}). Подскажите, пожалуйста, детали поступления.`);
+                            alert('✅ Текст вопроса скопирован! Отправьте его в чат с нашим ботом или в личные сообщения.');
+                        } else {
+                            alert(`Напишите нам в Telegram: t.me/pk_mgsu или на почту: priemkom@mgsu.ru`);
+                        }
+                    });
+                }
+            }, 100);
+        }
+
+        // Закрытие модалки
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ------------------------------------------------------------
+        // ЗАПУСК
+        // ------------------------------------------------------------
+        renderPrograms();
+    </script>
+</body>
+</html>
